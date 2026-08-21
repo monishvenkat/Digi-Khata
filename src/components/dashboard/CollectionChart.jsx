@@ -52,6 +52,16 @@ export default function CollectionChart() {
           <div className="flex justify-center items-center h-full">
             <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
           </div>
+        ) : transactions.filter(t => t.type === "Payment").length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full space-y-3 pb-8 text-center px-4">
+            <div className="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
+              <span className="text-xl">📈</span>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-heading">No collection data</p>
+              <p className="text-xs text-body mt-1">Start recording customer payments to see your daily collection trends.</p>
+            </div>
+          </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>

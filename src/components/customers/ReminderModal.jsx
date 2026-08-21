@@ -18,9 +18,9 @@ export default function ReminderModal({ open, onClose, customer, businessName })
     if (language === "english") {
       message = `Hello ${customer.name}, this is a gentle reminder from ${businessName}. Your current outstanding balance is ₹${balance}. Please clear your dues at your earliest convenience. Thank you!`;
     } else if (language === "hinglish") {
-      message = `Namaste ${customer.name}, ${businessName} ki taraf se reminder. Aapka pending balance ₹${balance} hai. Kripya jald payment karein. Dhanyawad!`;
+      message = `Namaste ${customer.name} ji, ${businessName} ki taraf se reminder. Aapka pending balance ₹${balance} hai. Kripya jald payment karein. Dhanyawad!`;
     } else if (language === "tenglish") {
-      message = `Namaskaram ${customer.name}, ${businessName} nunchi reminder. Mee pending balance ₹${balance}. Dayachesi twaraga chellinchagalaru. Dhanyavadalu!`;
+      message = `Namaskaram ${customer.name} gaaru, ${businessName} nunchi reminder. Mee pending balance ₹${balance}. Dayachesi twaraga chellinchagalaru. Dhanyavadalu!`;
     }
 
     const encodedMessage = encodeURIComponent(message);
@@ -42,49 +42,49 @@ export default function ReminderModal({ open, onClose, customer, businessName })
           <button 
             onClick={() => setLanguage("english")}
             className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
-              language === "english" ? "border-primary-500 bg-primary-50" : "border-border hover:bg-slate-50"
+              language === "english" ? "border-primary-500 bg-primary-50 dark:bg-slate-800 dark:border-primary-500" : "border-border hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             <div className="text-left">
-              <h4 className="font-medium text-heading text-sm">English</h4>
+              <h4 className={`font-medium text-sm ${language === "english" ? "text-primary-700 dark:text-primary-400" : "text-heading"}`}>English</h4>
               <p className="text-xs text-body mt-0.5">Hello, this is a gentle reminder...</p>
             </div>
-            {language === "english" && <Check className="w-5 h-5 text-primary-600" />}
+            {language === "english" && <Check className="w-5 h-5 text-primary-600 dark:text-primary-400" />}
           </button>
           
           {/* Option 2: Hinglish */}
           <button 
             onClick={() => setLanguage("hinglish")}
             className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
-              language === "hinglish" ? "border-primary-500 bg-primary-50" : "border-border hover:bg-slate-50"
+              language === "hinglish" ? "border-primary-500 bg-primary-50 dark:bg-slate-800 dark:border-primary-500" : "border-border hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             <div className="text-left">
-              <h4 className="font-medium text-heading text-sm">Hindi (Hinglish)</h4>
+              <h4 className={`font-medium text-sm ${language === "hinglish" ? "text-primary-700 dark:text-primary-400" : "text-heading"}`}>Hindi (Hinglish)</h4>
               <p className="text-xs text-body mt-0.5">Namaste, ki taraf se reminder...</p>
             </div>
-            {language === "hinglish" && <Check className="w-5 h-5 text-primary-600" />}
+            {language === "hinglish" && <Check className="w-5 h-5 text-primary-600 dark:text-primary-400" />}
           </button>
           
           {/* Option 3: Tenglish */}
           <button 
             onClick={() => setLanguage("tenglish")}
             className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
-              language === "tenglish" ? "border-primary-500 bg-primary-50" : "border-border hover:bg-slate-50"
+              language === "tenglish" ? "border-primary-500 bg-primary-50 dark:bg-slate-800 dark:border-primary-500" : "border-border hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             <div className="text-left">
-              <h4 className="font-medium text-heading text-sm">Telugu (Tenglish)</h4>
+              <h4 className={`font-medium text-sm ${language === "tenglish" ? "text-primary-700 dark:text-primary-400" : "text-heading"}`}>Telugu (Tenglish)</h4>
               <p className="text-xs text-body mt-0.5">Namaskaram, nunchi reminder...</p>
             </div>
-            {language === "tenglish" && <Check className="w-5 h-5 text-primary-600" />}
+            {language === "tenglish" && <Check className="w-5 h-5 text-primary-600 dark:text-primary-400" />}
           </button>
         </div>
 
         <div className="pt-4 flex justify-end gap-3 mt-6 border-t border-border">
           <button 
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition-colors"
+            className="px-4 py-2 text-sm font-medium text-body hover:text-heading hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
           >
             Cancel
           </button>

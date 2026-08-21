@@ -39,7 +39,15 @@ export default function RecentTransactions() {
             <Loader2 className="w-6 h-6 text-primary-500 animate-spin" />
           </div>
         ) : recentTransactions.length === 0 ? (
-          <div className="text-center text-body text-sm py-4">No recent transactions.</div>
+          <div className="flex flex-col items-center justify-center h-full space-y-3 pb-8 text-center px-4">
+            <div className="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
+              <span className="text-xl">📝</span>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-heading">No transactions yet</p>
+              <p className="text-xs text-body mt-1">Your recent activity will appear here once you log a payment or credit.</p>
+            </div>
+          </div>
         ) : (
           recentTransactions.map((item, index) => {
             const isCredit = item.type === "Credit";

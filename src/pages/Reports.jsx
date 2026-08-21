@@ -6,9 +6,7 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  CartesianGrid,
-  LineChart,
-  Line
+  CartesianGrid
 } from "recharts";
 import { Download, CalendarDays, Loader2 } from "lucide-react";
 import SummaryCard from "../components/dashboard/SummaryCard";
@@ -16,9 +14,20 @@ import { IndianRupee, Wallet, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { firestoreService } from "../services/firestoreService";
 import { useAuth } from "../contexts/AuthContext";
+import { generateGlobalLedgerPDF } from "../utils/pdfGenerator";
+import { useState } from "react";
 
 export default function Reports() {
   const { currentUser } = useAuth();
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const { data: userProfile } = useQuery({
+    queryKey: ['userProfile', currentUser?.uid],
+    queryFn: () => firestoreService.getUserProfile(currentUser?.uid),
+    enabled: !!currentUser?.uid
+  });
+
+  const businessName = userProfile?.businessName || "Khata AI";
 
   const { data: customers = [], isLoading: loadingCustomers } = useQuery({
     queryKey: ['customers', currentUser?.uid],
@@ -33,6 +42,24 @@ export default function Reports() {
   });
 
   const isLoading = loadingCustomers || loadingTransactions;
+
+  const handleDownloadPDF = async () => {
+    try {
+      setIsGenerating(true);
+      // Map customer names for the PDF
+      const detailedTransactions = transactions.map(t => {
+        const customer = customers.find(c => c.id === t.customerId);
+        return { ...t, customerName: customer ? customer.name : "Unknown" };
+      });
+      const doc = await generateGlobalLedgerPDF(detailedTransactions, businessName);
+      doc.save(`Global_Report_${new Date().getTime()}.pdf`);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to generate PDF");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   // --- Calculations ---
 
@@ -74,20 +101,6 @@ export default function Reports() {
     return { chartData: chartData.slice(0, 10), totalPayments };
   }, [transactions]);
 
-  // 4. Customer Growth Data (Mocked but based on count for now, since we don't have historical customer data tracking)
-  const customerGrowthData = useMemo(() => {
-    // In a real app, we'd query customer createdAt dates. 
-    // Here we'll generate a realistic looking curve ending at our actual activeCustomersCount.
-    return [
-      { day: "Mon", active: Math.max(0, activeCustomersCount - 12) },
-      { day: "Tue", active: Math.max(0, activeCustomersCount - 8) },
-      { day: "Wed", active: Math.max(0, activeCustomersCount - 5) },
-      { day: "Thu", active: Math.max(0, activeCustomersCount - 3) },
-      { day: "Fri", active: Math.max(0, activeCustomersCount - 1) },
-      { day: "Today", active: activeCustomersCount },
-    ];
-  }, [activeCustomersCount]);
-
 
   if (isLoading) {
     return (
@@ -112,8 +125,12 @@ export default function Reports() {
             <CalendarDays className="w-4 h-4" />
             This Month
           </button>
-          <button className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm shadow-primary-500/20">
-            <Download className="w-4 h-4" />
+          <button 
+            onClick={handleDownloadPDF}
+            disabled={isGenerating || transactions.length === 0}
+            className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm shadow-primary-500/20 disabled:opacity-50"
+          >
+            {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
             Export PDF
           </button>
         </div>
@@ -148,7 +165,7 @@ export default function Reports() {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         
         {/* Revenue Chart */}
         <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
@@ -175,23 +192,7 @@ export default function Reports() {
           </div>
         </div>
 
-        {/* Customer Activity Chart */}
-        <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-          <h2 className="text-base font-semibold text-heading mb-6">Customer Base Growth</h2>
-          <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={customerGrowthData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
-                <Tooltip 
-                  contentStyle={{ borderRadius: '12px', border: '1px solid #e2e8f0', backgroundColor: 'var(--color-card)', color: 'var(--color-heading)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                />
-                <Line type="monotone" dataKey="active" stroke="#3b82f6" strokeWidth={3} dot={{ r: 4, strokeWidth: 2 }} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+
 
       </div>
     </div>

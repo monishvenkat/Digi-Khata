@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Search, Plus, MoreHorizontal, ChevronRight, Loader2, Eye, Phone, MessageCircle, Edit, Trash2, AlertTriangle } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +17,9 @@ export default function Customers() {
   const { currentUser } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const [isImporting, setIsImporting] = useState(false);
+  const fileInputRef = useRef(null);
 
   // Listen for navigation state changes to update search if navigating from Navbar again
   useEffect(() => {
@@ -50,6 +53,79 @@ export default function Customers() {
 
   const filteredCustomers = customers.filter(c => c.name.toLowerCase().includes(search.toLowerCase()));
 
+  const handleExportCSV = () => {
+    if (customers.length === 0) {
+      alert("No customers to export!");
+      return;
+    }
+
+    const headers = ["Name", "Phone", "Balance", "Address", "Last Transaction Date"];
+    const csvContent = [
+      headers.join(","),
+      ...customers.map(c => [
+        `"${(c.name || '').replace(/"/g, '""')}"`,
+        `"${(c.phone || '').replace(/"/g, '""')}"`,
+        c.balance || 0,
+        `"${(c.address || '').replace(/"/g, '""')}"`,
+        `"${c.lastTransaction || ''}"`
+      ].join(","))
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `digi_khata_customers_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleImportCSV = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsImporting(true);
+    const reader = new FileReader();
+
+    reader.onload = async (event) => {
+      try {
+        const text = event.target.result;
+        const lines = text.split('\n').filter(line => line.trim());
+        if (lines.length < 2) {
+          alert("Invalid CSV or empty file.");
+          setIsImporting(false);
+          return;
+        }
+
+        // Assume first row is headers: Name, Phone, Balance, Address
+        for (let i = 1; i < lines.length; i++) {
+          const columns = lines[i].split(',').map(col => col.trim().replace(/^"|"$/g, '')); // Basic CSV parsing
+          const name = columns[0];
+          if (!name) continue;
+
+          await firestoreService.addCustomer(currentUser.uid, {
+            name: name,
+            phone: columns[1] || '',
+            balance: parseFloat(columns[2]) || 0,
+            address: columns[3] || '',
+          });
+        }
+        
+        queryClient.invalidateQueries({ queryKey: ['customers'] });
+        alert("Import successful!");
+      } catch (err) {
+        console.error("Import error", err);
+        alert("Error importing customers. Please check CSV format.");
+      } finally {
+        setIsImporting(false);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
+    };
+
+    reader.readAsText(file);
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       
@@ -60,13 +136,35 @@ export default function Customers() {
           <p className="text-body text-sm">Manage all your customers and their balances</p>
         </div>
         
-        <button 
-          onClick={() => setShowAddCustomer(true)}
-          className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-primary-700 transition-colors shadow-sm shadow-primary-500/20"
-        >
-          <Plus className="w-5 h-5" />
-          Add Customer
-        </button>
+        <div className="flex items-center gap-3 w-full sm:w-auto overflow-x-auto pb-2 sm:pb-0">
+          <input 
+            type="file" 
+            accept=".csv" 
+            ref={fileInputRef} 
+            className="hidden" 
+            onChange={handleImportCSV} 
+          />
+          <button 
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isImporting}
+            className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-heading px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
+          >
+            {isImporting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Import CSV"}
+          </button>
+          <button 
+            onClick={handleExportCSV}
+            className="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 text-heading px-4 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors whitespace-nowrap"
+          >
+            Export CSV
+          </button>
+          <button 
+            onClick={() => setShowAddCustomer(true)}
+            className="flex items-center gap-2 bg-primary-600 text-white px-5 py-2.5 rounded-xl font-medium hover:bg-primary-700 transition-colors shadow-sm shadow-primary-500/20 whitespace-nowrap"
+          >
+            <Plus className="w-5 h-5" />
+            Add Customer
+          </button>
+        </div>
       </div>
 
       {/* Main Content Area */}

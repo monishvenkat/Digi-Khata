@@ -140,7 +140,7 @@ export default function CustomerHeader({ customer, onAddCredit, onReceivePayment
             </button>
             <button
               onClick={onAddCredit}
-              className="flex-1 md:flex-none flex justify-center items-center gap-2 bg-white border border-border text-heading px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm"
+              className="flex-1 md:flex-none flex justify-center items-center gap-2 bg-white dark:bg-slate-800 border border-border text-heading px-5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm"
             >
               <ArrowUpRight className="w-4 h-4 text-red-500" />
               Add Credit

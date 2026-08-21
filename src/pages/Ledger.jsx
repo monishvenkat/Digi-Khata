@@ -1,13 +1,23 @@
 import { useState } from "react";
-import { Search, Filter, ArrowUpRight, ArrowDownLeft, Loader2 } from "lucide-react";
+import { Search, Filter, ArrowUpRight, ArrowDownLeft, Loader2, Download } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { firestoreService } from "../services/firestoreService";
+import { generateGlobalLedgerPDF } from "../utils/pdfGenerator";
 
 export default function Ledger() {
   const [filter, setFilter] = useState("All");
   const [search, setSearch] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
   const { currentUser } = useAuth();
+
+  const { data: userProfile } = useQuery({
+    queryKey: ['userProfile', currentUser?.uid],
+    queryFn: () => firestoreService.getUserProfile(currentUser?.uid),
+    enabled: !!currentUser?.uid
+  });
+
+  const businessName = userProfile?.businessName || "Khata AI";
 
   const { data: customers = [] } = useQuery({
     queryKey: ['customers', currentUser?.uid],
@@ -33,6 +43,19 @@ export default function Ledger() {
     return true;
   });
 
+  const handleDownloadPDF = async () => {
+    try {
+      setIsGenerating(true);
+      const doc = await generateGlobalLedgerPDF(detailedTransactions, businessName);
+      doc.save(`Global_Ledger_${new Date().getTime()}.pdf`);
+    } catch (err) {
+      console.error(err);
+      alert("Failed to generate PDF");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       
@@ -42,6 +65,14 @@ export default function Ledger() {
           <h1 className="text-2xl font-bold text-heading mb-1">Global Ledger</h1>
           <p className="text-body text-sm">Track all transactions across your business</p>
         </div>
+        <button 
+          onClick={handleDownloadPDF}
+          disabled={isGenerating || detailedTransactions.length === 0}
+          className="flex items-center gap-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded-xl shadow-sm transition-colors disabled:opacity-50"
+        >
+          {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+          <span>Download PDF</span>
+        </button>
       </div>
 
       {/* Main Content */}
