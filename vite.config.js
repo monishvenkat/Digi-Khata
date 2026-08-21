@@ -12,7 +12,7 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 4000000
       },
-      includeAssets: ['favicon.svg', 'icons.svg'],
+      includeAssets: ['logo.svg'],
       manifest: {
         name: 'Digi-Khata',
         short_name: 'Khata',
@@ -22,14 +22,9 @@ export default defineConfig({
         display: 'standalone',
         icons: [
           {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
+            src: 'logo.svg',
+            sizes: '192x192 512x512',
+            type: 'image/svg+xml',
             purpose: 'any maskable'
           }
         ]

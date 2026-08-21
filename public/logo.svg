@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+  </defs>
+  
+  <rect width="512" height="512" rx="120" fill="url(#bg)" />
+  
+  <!-- D K Letters / Ledger Book Abstraction -->
+  <path d="M 160 140 L 160 372" stroke="white" stroke-width="48" stroke-linecap="round" />
+  <path d="M 160 140 C 280 140, 320 198, 320 256 C 320 314, 280 372, 160 372" fill="none" stroke="white" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" />
+  
+  <path d="M 330 256 L 400 372" stroke="url(#accent)" stroke-width="48" stroke-linecap="round" />
+  <path d="M 330 256 L 400 140" stroke="url(#accent)" stroke-width="48" stroke-linecap="round" />
+</svg>
